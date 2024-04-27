@@ -1,4 +1,4 @@
-import { DateStyle, FormatCurrencyInput } from '../interfaces/';
+import { DateStyle, FormatCurrencyInput } from '../interfaces/index.js';
 
 /**
  * @description MikroFormat helps you convert and format between different formats,

@@ -1,6 +1,6 @@
-import test from 'ava';
+import { test, expect } from 'vitest';
 
-import { MikroFormat } from '../src/domain/MikroFormat';
+import { MikroFormat } from '../src/domain/MikroFormat.js';
 
 const format = new MikroFormat();
 
@@ -11,23 +11,23 @@ const format = new MikroFormat();
 /**
  * STRING
  */
-test('It should keep a string as a string', (t) => {
+test('It should keep a string as a string', () => {
   const expected = '123';
 
   const result = format.toString('123');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a number as a string', (t) => {
+test('It should format a number as a string', () => {
   const expected = '123';
 
   const result = format.toString(123);
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format JSON to a string', (t) => {
+test('It should format JSON to a string', () => {
   const expected = '{"abc":123,"foo":{"bar":"qwerty"}}';
 
   const result = format.toString({
@@ -35,122 +35,122 @@ test('It should format JSON to a string', (t) => {
     foo: { bar: 'qwerty' }
   });
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format undefined as a string', (t) => {
+test('It should format undefined as a string', () => {
   const expected = '';
 
   //@ts-ignore
   const result = format.toString(undefined);
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
 /**
  * INTEGER
  */
-test('It should format a number-type decimal number as an integer', (t) => {
+test('It should format a number-type decimal number as an integer', () => {
   const expected = 123;
 
   const result = format.toInteger(123.123);
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a string-type decimal number as an integer', (t) => {
+test('It should format a string-type decimal number as an integer', () => {
   const expected = 123;
 
   const result = format.toInteger('123.123');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
 /**
  * DECIMAL
  */
-test('It should format a number-type integer as a decimal number', (t) => {
+test('It should format a number-type integer as a decimal number', () => {
   const expected = 123.0;
 
   const result = format.toDecimal(123);
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a high-precision number-type integer as a lower-precision decimal number', (t) => {
+test('It should format a high-precision number-type integer as a lower-precision decimal number', () => {
   const expected = 123.12963159;
 
   const result = format.toDecimal(123.129631586528, 8);
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a string-type integer as a decimal number', (t) => {
+test('It should format a string-type integer as a decimal number', () => {
   const expected = 123.0;
 
   const result = format.toDecimal('123');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
 /**
  * BOOLEAN
  */
-test('It should format a string-type false as a boolean false', (t) => {
+test('It should format a string-type false as a boolean false', () => {
   const expected = false;
 
   const result = format.toBoolean('false');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a string-type true as a boolean true', (t) => {
+test('It should format a string-type true as a boolean true', () => {
   const expected = true;
 
   const result = format.toBoolean('true');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a numeric zero as a boolean false', (t) => {
+test('It should format a numeric zero as a boolean false', () => {
   const expected = false;
 
   const result = format.toBoolean(0);
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a numeric one as a boolean true', (t) => {
+test('It should format a numeric one as a boolean true', () => {
   const expected = true;
 
   const result = format.toBoolean(2);
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
 /**
  * PERCENT
  */
-test('It should format a number as a percentage with low precision', (t) => {
+test('It should format a number as a percentage with low precision', () => {
   const expected = '24.292%';
 
   const result = format.toPercent(24.29179797432987, 3);
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a number as a percentage with high precision', (t) => {
+test('It should format a number as a percentage with high precision', () => {
   const expected = '24.2917979743%';
 
   const result = format.toPercent(24.29179797432987, 10);
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
 /**
  * CURRENCY
  */
-test('It should format a number as a currency', (t) => {
+test('It should format a number as a currency', () => {
   const expected = '24 837,731 €';
 
   const result = format.toCurrency({
@@ -160,10 +160,10 @@ test('It should format a number as a currency', (t) => {
     currency: 'EUR'
   });
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should use the default precision for currencies', (t) => {
+test('It should use the default precision for currencies', () => {
   const expected = '24 800 €';
 
   const result = format.toCurrency({
@@ -172,10 +172,10 @@ test('It should use the default precision for currencies', (t) => {
     currency: 'EUR'
   });
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a string-format number as a currency', (t) => {
+test('It should format a string-format number as a currency', () => {
   const expected = '24 837,731 €';
 
   const result = format.toCurrency({
@@ -185,164 +185,164 @@ test('It should format a string-format number as a currency', (t) => {
     currency: 'EUR'
   });
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
 /**
  * SLUG
  */
-test('It should format a string as a slug', (t) => {
+test('It should format a string as a slug', () => {
   const expected = 'hello-world';
 
   const result = format.toSlug('Hello World');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a number as a slug', (t) => {
+test('It should format a number as a slug', () => {
   const expected = '198279187';
 
   const result = format.toSlug(198279187);
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
 /**
  * CAMEL-CASE
  */
-test('It should format a string as camel case', (t) => {
+test('It should format a string as camel case', () => {
   const expected = 'helloWorld';
 
   const result = format.toCamelCase('hello world');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
 /**
  * SNAKE-CASE
  */
-test('It should format a string as snake case', (t) => {
+test('It should format a string as snake case', () => {
   const expected = 'hello_world';
 
   const result = format.toSnakeCase('Hello World');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
 /**
  * TITLE-CASE
  */
-test('It should format a string as title case', (t) => {
+test('It should format a string as title case', () => {
   const expected = 'Hello World';
 
   const result = format.toTitleCase('hello world');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
 /**
  * DATE
  */
-test('It should format an ISO date to a YYYY-MM-DD date', (t) => {
+test('It should format an ISO date to a YYYY-MM-DD date', () => {
   const expected = '2024-03-13';
 
   const result = format.toDate('2024-03-13T13:02:40.000Z', 'date');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a UTC date to a YYYY-MM-DD date', (t) => {
+test('It should format a UTC date to a YYYY-MM-DD date', () => {
   const expected = '2024-03-13';
 
   const result = format.toDate('Wed, 13 Mar 2024 13:02:40 GMT', 'date');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a Unix timestamp to a YYYY-MM-DD date', (t) => {
+test('It should format a Unix timestamp to a YYYY-MM-DD date', () => {
   const expected = '2024-03-13';
 
   const result = format.toDate(1710334960000, 'date');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a YYYY-MM-DD date to an ISO date', (t) => {
+test('It should format a YYYY-MM-DD date to an ISO date', () => {
   const expected = '2024-03-13T00:00:00.000Z';
 
   const result = format.toDate('2024-03-13', 'iso');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a UTC date to an ISO date', (t) => {
+test('It should format a UTC date to an ISO date', () => {
   const expected = '2024-03-13T13:02:40.000Z';
 
   const result = format.toDate('Wed, 13 Mar 2024 13:02:40 GMT', 'iso');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a Unix timestamp to an ISO date', (t) => {
+test('It should format a Unix timestamp to an ISO date', () => {
   const expected = '2024-03-13T13:02:40.000Z';
 
   const result = format.toDate(1710334960000, 'iso');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a YYYY-MM-DD date to a UTC date', (t) => {
+test('It should format a YYYY-MM-DD date to a UTC date', () => {
   const expected = 'Wed, 13 Mar 2024 00:00:00 GMT';
 
   const result = format.toDate('2024-03-13', 'utc');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format an ISO timestamp to a UTC date', (t) => {
+test('It should format an ISO timestamp to a UTC date', () => {
   const expected = 'Wed, 13 Mar 2024 13:02:40 GMT';
 
   const result = format.toDate('2024-03-13T13:02:40.000Z', 'utc');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a Unix timestamp to a UTC date', (t) => {
+test('It should format a Unix timestamp to a UTC date', () => {
   const expected = 'Wed, 13 Mar 2024 13:02:40 GMT';
 
   const result = format.toDate(1710334960000, 'utc');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a YYYY-MM-DD date to a Unix date', (t) => {
+test('It should format a YYYY-MM-DD date to a Unix date', () => {
   const expected = 1710288000000;
 
   const result = format.toDate('2024-03-13', 'unix');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format an ISO date to a Unix date', (t) => {
+test('It should format an ISO date to a Unix date', () => {
   const expected = 1710334960000;
 
   const result = format.toDate('2024-03-13T13:02:40.000Z', 'unix');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
-test('It should format a UTC date to a Unix date', (t) => {
+test('It should format a UTC date to a Unix date', () => {
   const expected = 1710334960000;
 
   const result = format.toDate('Wed, 13 Mar 2024 13:02:40 GMT', 'unix');
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });
 
 /**
  * JSON
  */
-test('It should format a string into JSON', (t) => {
+test('It should format a string into JSON', () => {
   const expected = {
     abc: 123,
     foo: { bar: 'qwerty' }
@@ -350,38 +350,28 @@ test('It should format a string into JSON', (t) => {
 
   const result = format.toJSON('{"abc":123,"foo":{"bar":"qwerty"}}');
 
-  t.deepEqual(result, expected);
+  expect(result).toMatchObject(expected);
 });
 
 /**
  * NEGATIVE TESTS
  */
-test('It should throw an error if formatting an object as an integer', (t) => {
-  const expected = 'Error';
-
-  const error: any = t.throws(() => {
+test('It should throw an error if formatting an object as an integer', () => {
+  expect(() => {
     // @ts-ignore
     format.toInteger({ value: {} });
-  });
-
-  t.is(error.name, expected);
+  }).toThrow();
 });
 
-test('It should throw an error if formatting an object as an decimal', (t) => {
-  const expected = 'Error';
-
-  const error: any = t.throws(() => {
+test('It should throw an error if formatting an object as an decimal', () => {
+  expect(() => {
     // @ts-ignore
     format.toDecimal({ value: {} });
-  });
-
-  t.is(error.name, expected);
+  }).toThrow();
 });
 
-test('It should throw an error if formatting an object as a currency value', (t) => {
-  const expected = 'Error';
-
-  const error: any = t.throws(() => {
+test('It should throw an error if formatting an object as a currency value', () => {
+  expect(() => {
     const input = {
       value: {},
       precision: 8,
@@ -390,27 +380,21 @@ test('It should throw an error if formatting an object as a currency value', (t)
     };
     //@ts-ignore
     format.toCurrency(input);
-  });
-
-  t.is(error.name, expected);
+  }).toThrow();
 });
 
-test('It should throw an error if attempting to use a non-existing date function', (t) => {
-  const expected = 'Error';
-
-  const error = t.throws(() => {
+test('It should throw an error if attempting to use a non-existing date function', () => {
+  expect(() => {
     // @ts-ignore
     format.toDate('Wed, 13 Mar 2024 13:02:40 GMT', 'asdf');
-  });
-
-  t.is(error.name, expected);
+  }).toThrow();
 });
 
-test('It should not format into JSON what cannot be represented as JSON', (t) => {
+test('It should not format into JSON what cannot be represented as JSON', () => {
   const expected = undefined;
 
   // @ts-ignore
   const result = format.toJSON({ alreadyJson: true });
 
-  t.is(result, expected);
+  expect(result).toBe(expected);
 });

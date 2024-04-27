@@ -1,1 +1,1 @@
-export * from './domain/MikroFormat';
+export * from './domain/MikroFormat.js';
