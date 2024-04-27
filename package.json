@@ -9,7 +9,12 @@
     "type": "git",
     "url": "git+https://github.com/mikaelvesavuori/mikroformat.git"
   },
-  "keywords": [],
+  "keywords": [
+    "formater",
+    "formatter",
+    "convert",
+    "format"
+  ],
   "bugs": {
     "url": "https://github.com/mikaelvesavuori/mikroformat/issues"
   },
