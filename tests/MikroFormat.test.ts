@@ -354,6 +354,44 @@ test('It should format a string into JSON', () => {
 });
 
 /**
+ * NORMALIZED
+ */
+test('It should get a normalized value', () => {
+  const expected = 'Is employee';
+
+  const schema = {
+    'Is employee': ['true', true, /^(yes|1)$/],
+    Contractor: ['false', false]
+  };
+
+  const result1 = format.toNormalized(true, schema);
+  const result2 = format.toNormalized('true', schema);
+  const result3 = format.toNormalized('yes', schema);
+  const result4 = format.toNormalized(1, schema);
+  const result5 = format.toNormalized(false, schema);
+  const result6 = format.toNormalized('false', schema);
+
+  expect(result1).toBe(expected);
+  expect(result2).toBe(expected);
+  expect(result3).toBe(expected);
+  expect(result4).toBe(expected);
+  expect(result5).toBe('Contractor');
+  expect(result6).toBe('Contractor');
+});
+
+test('It should get a normalized value, respecting the no match handling option', () => {
+  const schema = {
+    Match: ['true']
+  };
+
+  const result1 = format.toNormalized(123, schema, 'keep');
+  const result2 = format.toNormalized(123, schema, 'drop');
+
+  expect(result1).toBe(123);
+  expect(result2).toBe('');
+});
+
+/**
  * NEGATIVE TESTS
  */
 test('It should throw an error if formatting an object as an integer', () => {
@@ -397,4 +435,21 @@ test('It should not format into JSON what cannot be represented as JSON', () => 
   const result = format.toJSON({ alreadyJson: true });
 
   expect(result).toBe(expected);
+});
+
+test('It should get the non-normalized value when there is no match', () => {
+  const schema = {
+    'Is employee': ['true', true],
+    Contractor: ['false', false]
+  };
+
+  const result1 = format.toNormalized('abc', schema);
+  const result2 = format.toNormalized(1, schema);
+  const result3 = format.toNormalized({}, schema);
+  const result4 = format.toNormalized('IS EMPLOYEE', schema);
+
+  expect(result1).toBe('abc');
+  expect(result2).toBe(1);
+  expect(result3).toMatchObject({});
+  expect(result4).toBe('IS EMPLOYEE');
 });

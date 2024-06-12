@@ -4,6 +4,7 @@ import { DateStyle, FormatCurrencyInput } from '../interfaces/index.js';
  * @description MikroFormat helps you convert and format between different formats,
  * for example to JSON, to various types of dates, to currencies and numbers, or
  * different string casings.
+ *
  * @example
  * import { MikroFormat } from 'mikroformat';
  *
@@ -15,6 +16,7 @@ export class MikroFormat {
   /**
    * @description Formats a number, string, or object into a string.
    * Undefined or null values will become empty strings.
+   *
    * @example
    * mikroformat.toString(123); // "123"
    * mikroformat.toString({ abc: 123, foo: { bar: 'qwerty' } }; // '{"abc":123,"foo":{"bar":"qwerty"}}'
@@ -29,6 +31,7 @@ export class MikroFormat {
 
   /**
    * @description Formats a number or string as a whole integer.
+   *
    * @example
    * mikroformat.toString(123.123); // 123
    */
@@ -41,6 +44,7 @@ export class MikroFormat {
   /**
    * @description Formats a number or string as a decimal number.
    * You may provide a desired level of precision for the decimals.
+   *
    * @example
    * mikroformat.toDecimal(123.129631586528, 8); // 123.12963159
    */
@@ -54,6 +58,7 @@ export class MikroFormat {
 
   /**
    * @description Converts a value into a boolean true or false.
+   *
    * @example
    * mikroformat.toBoolean('false'); // false
    */
@@ -67,6 +72,7 @@ export class MikroFormat {
   /**
    * @description Formats a number or string into a percentage representation (string).
    * You may provide a desired level of precision for the decimals.
+   *
    * @example
    * mikroformat.toPercent(24.29179797432987, 3); // "24.292%"
    */
@@ -77,6 +83,7 @@ export class MikroFormat {
 
   /**
    * @description Formats a string into a slugified representation, i.e. `hello-world`.
+   *
    * @example
    * mikroformat.toSlug('Hello World'); // "hello-world"
    */
@@ -91,6 +98,7 @@ export class MikroFormat {
 
   /**
    * @description Formats a string into a camel-case representation, i.e. `helloWorld`.
+   *
    * @example
    * mikroformat.toCamelCase('hello world'); // "helloWorld"
    */
@@ -103,6 +111,7 @@ export class MikroFormat {
 
   /**
    * @description Formats a string into a snake-case representation, i.e. `hello_world`.
+   *
    * @example
    * mikroformat.toSnakeCase('Hello World'); // "hello_world"
    */
@@ -117,6 +126,7 @@ export class MikroFormat {
 
   /**
    * @description Formats a string into a title-case representation, i.e. `Hello World`.
+   *
    * @example
    * mikroformat.toTitleCase('hello world'); // "Hello World"
    */
@@ -129,6 +139,7 @@ export class MikroFormat {
 
   /**
    * @description Outputs a currency string that is accurately formatted to the locale and currency provided.
+   *
    * @example
    * mikroformat.toCurrency({ value: 24837.731, precision: 8, locale: 'sv-SE', currency: 'EUR' }); // "24 837,731 €"
    */
@@ -154,6 +165,7 @@ export class MikroFormat {
 
   /**
    * @description Formats an object (JSON) into a string representation.
+   *
    * @example
    * mikroformat.toJSON('{"abc":123,"foo":{"bar":"qwerty"}}'); // { abc: 123, foo: { bar: 'qwerty' } }
    */
@@ -178,6 +190,7 @@ export class MikroFormat {
    * - `iso`: ISO-8601 format, e.g. `2024-03-13T13:02:40.000Z`
    * - `unix`: A Unix timestamp, e.g. `1710334960000`
    * - `utc`: Universal Time Coordinated (RFC 7231) format, e.g. `Wed, 13 Mar 2024 13:02:40 GMT`
+   *
    * @example
    * mikroformat.toDate('2024-03-13T13:02:40.000Z', 'date'); // "2024-03-13"
    * mikroformat.toDate('2024-03-13', 'iso'); // "2024-03-13T00:00:00.000Z"
@@ -197,4 +210,54 @@ export class MikroFormat {
     unix: (value: string) => Math.floor(new Date(value).getTime()),
     utc: (value: string) => new Date(value).toUTCString()
   };
+
+  /**
+   * @description Returns an input as a normalized value, for example, mapping `true` to `Is employee`.
+   *
+   * Optionally, `noMatchHandling` may be set to either `keep` (default) or `drop`:
+   * `keep` will return the input value if no match is found, while `drop` will return an empty string.
+   *
+   * @example
+   * const schema = {
+   *   'Is employee': ['true', true, 1, /^(yes|employee)$/],
+   *   'Contractor': ['false', false, 0, /^(no|consultant)$/],
+   * };
+   *
+   * // Use default noMatchHandling
+   * mikroformat.toNormalized('yes', schema); // 'Is employee'
+   * mikroformat.toNormalized(false, schema); // 'Contractor'
+   *
+   * // Use explicit noMatchHandling params
+   * mikroformat.toNormalized(123, schema, 'keep'); // 123
+   * mikroformat.toNormalized(123, schema, 'drop'); // ''
+   */
+  public toNormalized(
+    value: unknown,
+    schema: Record<string, (string | number | boolean | RegExp)[]>,
+    noMatchHandling: 'keep' | 'drop' = 'keep'
+  ) {
+    const strValue = value?.toString() || '';
+
+    for (const normalizedValue in schema) {
+      const patterns = schema[normalizedValue];
+
+      for (const pattern of patterns) {
+        if (pattern instanceof RegExp && pattern.test(strValue)) return normalizedValue;
+        else if (
+          new RegExp(pattern.toString()).test(strValue) &&
+          this.isValidNormalizeType(pattern)
+        )
+          return normalizedValue;
+      }
+    }
+
+    if (noMatchHandling === 'keep') return value;
+    return '';
+  }
+
+  private isValidNormalizeType(pattern: unknown) {
+    return (
+      typeof pattern === 'string' || typeof pattern === 'number' || typeof pattern === 'boolean'
+    );
+  }
 }

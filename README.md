@@ -154,6 +154,30 @@ Formats a string into a title-case representation, i.e. `Hello World`.
 mikroformat.toTitleCase('formatting: a new theory'); // "Formatting: A New Theory"
 ```
 
+### To a normalized value
+
+Returns an input as a normalized value, for example, mapping `true` to `Is employee`.
+
+The mapping is provided as an array of values, which may be of string, boolean, number, or regular expression types.
+
+```typescript
+const schema = {
+  'Is employee': ['true', true, 1, /^(yes|employee)$/],
+  'Contractor': ['false', false, 0, /^(no|consultant)$/],
+};
+
+mikroformat.toNormalized('yes', schema); // 'Is employee'
+mikroformat.toNormalized(false, schema); // 'Contractor'
+```
+
+Optionally, `noMatchHandling` may be set to either `keep` (default) or `drop`: `keep` will return the input value if no match is found, while `drop` will return an empty string.
+
+```typescript
+// Use explicit noMatchHandling params
+mikroformat.toNormalized(123, schema, 'keep'); // 123
+mikroformat.toNormalized(123, schema, 'drop'); // ''
+```
+
 ## License
 
 MIT. See `LICENSE` file.
