@@ -170,12 +170,17 @@ mikroformat.toNormalized('yes', schema); // 'Is employee'
 mikroformat.toNormalized(false, schema); // 'Contractor'
 ```
 
-Optionally, `noMatchHandling` may be set to either `keep` (default) or `drop`: `keep` will return the input value if no match is found, while `drop` will return an empty string.
+Optionally, the `noMatchHandling` parameter may be set to either `keep` (default) or `drop`: `keep` will return the input value if no match is found, while `drop` will return an empty string.
+
+Also optionally, a `replacementValue` may be set. If `noMatchHandling` is set to `keep`, then any unmatched input will be replaced with the provided replacement value.
 
 ```typescript
 // Use explicit noMatchHandling params
 mikroformat.toNormalized(123, schema, 'keep'); // 123
 mikroformat.toNormalized(123, schema, 'drop'); // ''
+
+// Setting a custom replacement value
+mikroformat.toNormalized(123, schema, 'keep', 'Did not match'); // 'Did not match'
 ```
 
 ## License
