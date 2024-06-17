@@ -214,8 +214,11 @@ export class MikroFormat {
   /**
    * @description Returns an input as a normalized value, for example, mapping `true` to `Is employee`.
    *
-   * Optionally, `noMatchHandling` may be set to either `keep` (default) or `drop`:
+   * Optionally, the `noMatchHandling` parameter may be set to either `keep` (default) or `drop`:
    * `keep` will return the input value if no match is found, while `drop` will return an empty string.
+   *
+   * Also optionally, a `replacementValue` may be set. If `noMatchHandling` is set to `keep`, then
+   * any unmatched input will be replaced with the provided replacement value.
    *
    * @example
    * const schema = {
@@ -230,11 +233,15 @@ export class MikroFormat {
    * // Use explicit noMatchHandling params
    * mikroformat.toNormalized(123, schema, 'keep'); // 123
    * mikroformat.toNormalized(123, schema, 'drop'); // ''
+   *
+   * // Setting a custom replacement value
+   * mikroformat.toNormalized(123, schema, 'keep', 'Did not match'); // 'Did not match'
    */
   public toNormalized(
     value: unknown,
     schema: Record<string, (string | number | boolean | RegExp)[]>,
-    noMatchHandling: 'keep' | 'drop' = 'keep'
+    noMatchHandling: 'keep' | 'drop' = 'keep',
+    replacementValue?: string | number | boolean
   ) {
     const strValue = value?.toString() || '';
 
@@ -251,7 +258,7 @@ export class MikroFormat {
       }
     }
 
-    if (noMatchHandling === 'keep') return value;
+    if (noMatchHandling === 'keep') return replacementValue ? replacementValue : value;
     return '';
   }
 

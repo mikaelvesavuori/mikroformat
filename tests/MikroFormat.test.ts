@@ -7,10 +7,6 @@ const format = new MikroFormat();
 /**
  * POSITIVE TESTS
  */
-
-/**
- * STRING
- */
 describe('It should handle strings', () => {
   test('It should keep a string as a string', () => {
     const expected = '123';
@@ -49,9 +45,6 @@ describe('It should handle strings', () => {
   });
 });
 
-/**
- * INTEGER
- */
 describe('It should handle integers', () => {
   test('It should format a number-type decimal number as an integer', () => {
     const expected = 123;
@@ -70,9 +63,6 @@ describe('It should handle integers', () => {
   });
 });
 
-/**
- * DECIMAL
- */
 describe('It should handle decimals', () => {
   test('It should format a number-type integer as a decimal number', () => {
     const expected = 123.0;
@@ -99,9 +89,6 @@ describe('It should handle decimals', () => {
   });
 });
 
-/**
- * BOOLEAN
- */
 describe('It should handle booleans', () => {
   test('It should format a string-type false as a boolean false', () => {
     const expected = false;
@@ -136,9 +123,6 @@ describe('It should handle booleans', () => {
   });
 });
 
-/**
- * PERCENT
- */
 describe('It should handle percentages', () => {
   test('It should format a number as a percentage with low precision', () => {
     const expected = '24.292%';
@@ -157,9 +141,6 @@ describe('It should handle percentages', () => {
   });
 });
 
-/**
- * CURRENCY
- */
 describe('It should handle currency formatting', () => {
   test('It should format a number as a currency', () => {
     const expected = '24 837,731 €';
@@ -200,9 +181,6 @@ describe('It should handle currency formatting', () => {
   });
 });
 
-/**
- * SLUG
- */
 describe('It should handle slugs', () => {
   test('It should format a string as a slug', () => {
     const expected = 'hello-world';
@@ -221,9 +199,6 @@ describe('It should handle slugs', () => {
   });
 });
 
-/**
- * CAMEL-CASE
- */
 describe('It should handle camel-casing', () => {
   test('It should format a string as camel case', () => {
     const expected = 'helloWorld';
@@ -234,9 +209,6 @@ describe('It should handle camel-casing', () => {
   });
 });
 
-/**
- * SNAKE-CASE
- */
 describe('It should handle snake-casing', () => {
   test('It should format a string as snake case', () => {
     const expected = 'hello_world';
@@ -246,10 +218,6 @@ describe('It should handle snake-casing', () => {
     expect(result).toBe(expected);
   });
 });
-
-/**
- * TITLE-CASE
- */
 
 describe('It should handle title-casing', () => {
   test('It should format a string as title case', () => {
@@ -261,9 +229,6 @@ describe('It should handle title-casing', () => {
   });
 });
 
-/**
- * DATE
- */
 describe('It should handle formatting to a date', () => {
   test('It should format an ISO date to a YYYY-MM-DD date', () => {
     const expected = '2024-03-13';
@@ -362,9 +327,6 @@ describe('It should handle formatting to a date', () => {
   });
 });
 
-/**
- * JSON
- */
 describe('It should handle JSON', () => {
   test('It should format a string into JSON', () => {
     const expected = {
@@ -378,18 +340,18 @@ describe('It should handle JSON', () => {
   });
 });
 
-/**
- * NORMALIZED
- */
 describe('It should handle normalization', () => {
+  const normalizationSchema = {
+    'Is employee': ['true', /^true$/],
+    Contractor: ['false', /^false$/]
+  };
+
   test('It should handle no input', () => {
-    const schema = { 'Is employee': ['true', /^true$/], Contractor: ['false', /^false$/] };
-    expect(format.toNormalized(null, schema)).toBe(null);
+    expect(format.toNormalized(null, normalizationSchema)).toBe(null);
   });
 
   test('It should return normalized value for matching string pattern', () => {
-    const schema = { 'Is employee': ['true', /^true$/], Contractor: ['false', /^false$/] };
-    expect(format.toNormalized('true', schema)).toBe('Is employee');
+    expect(format.toNormalized('true', normalizationSchema)).toBe('Is employee');
   });
 
   test('It should return normalized value for matching number pattern', () => {
@@ -403,13 +365,31 @@ describe('It should handle normalization', () => {
   });
 
   test('It should return original value if no pattern matches and noMatchHandling is keep', () => {
-    const schema = { 'Is employee': ['true', /^true$/], Contractor: ['false', /^false$/] };
-    expect(format.toNormalized('unknown', schema)).toBe('unknown');
+    expect(format.toNormalized('unknown', normalizationSchema)).toBe('unknown');
   });
 
   test('It should return empty string if no pattern matches and noMatchHandling is drop', () => {
-    const schema = { 'Is employee': ['true', /^true$/], Contractor: ['false', /^false$/] };
-    expect(format.toNormalized('unknown', schema, 'drop')).toBe('');
+    expect(format.toNormalized('unknown', normalizationSchema, 'drop')).toBe('');
+  });
+
+  test('It should return a replacement value if one is set and noMatchHandling is keep', () => {
+    const replacementValues = [true, 123, 'My replacement value'];
+
+    replacementValues.forEach((replacementValue) => {
+      expect(format.toNormalized('unknown', normalizationSchema, 'keep', replacementValue)).toBe(
+        replacementValue
+      );
+    });
+  });
+
+  test('It should return an empty string if a replacement value if set and noMatchHandling is drop', () => {
+    const replacementValues = [true, 123, 'My replacement value'];
+
+    replacementValues.forEach((replacementValue) => {
+      expect(format.toNormalized('unknown', normalizationSchema, 'drop', replacementValue)).toBe(
+        ''
+      );
+    });
   });
 
   test('It should handle mixed patterns correctly', () => {
