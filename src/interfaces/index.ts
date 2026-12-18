@@ -1,5 +1,5 @@
 export type FormatCurrencyInput = {
-  value: string | number;
+  value: string | number | bigint;
   precision?: number;
   locale: Locale;
   currency: Currency;

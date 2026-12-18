@@ -35,10 +35,27 @@ describe('It should handle strings', () => {
     expect(result).toBe(expected);
   });
 
+  test('It should format an array as a JSON string', () => {
+    const expected = '[1,2,3]';
+
+    const result = format.toString([1, 2, 3] as unknown as Record<string, any>);
+
+    expect(result).toBe(expected);
+  });
+
+  test('It should format a null-prototype object as a JSON string', () => {
+    const expected = '{"abc":123}';
+    const value = Object.create(null);
+    value.abc = 123;
+
+    const result = format.toString(value);
+
+    expect(result).toBe(expected);
+  });
+
   test('It should format undefined as a string', () => {
     const expected = '';
 
-    //@ts-ignore
     const result = format.toString(undefined);
 
     expect(result).toBe(expected);
@@ -60,6 +77,30 @@ describe('It should handle integers', () => {
     const result = format.toInteger('123.123');
 
     expect(result).toBe(expected);
+  });
+
+  test('It should round string-type values like number-type values', () => {
+    const expected = 124;
+
+    const result = format.toInteger('123.9');
+
+    expect(result).toBe(expected);
+  });
+
+  test('It should throw an error if formatting a non-numeric string as an integer', () => {
+    expect(() => format.toInteger('not-a-number')).toThrow();
+  });
+
+  test('It should throw an error if formatting an empty string as an integer', () => {
+    expect(() => format.toInteger('')).toThrow();
+  });
+
+  test('It should throw an error if formatting NaN as an integer', () => {
+    expect(() => format.toInteger(NaN)).toThrow();
+  });
+
+  test('It should throw an error if formatting Infinity as an integer', () => {
+    expect(() => format.toInteger(Infinity)).toThrow();
   });
 });
 
@@ -86,6 +127,32 @@ describe('It should handle decimals', () => {
     const result = format.toDecimal('123');
 
     expect(result).toBe(expected);
+  });
+
+  test('It should respect a precision of zero', () => {
+    const expected = 123.0;
+
+    const result = format.toDecimal(123.456, 0);
+
+    expect(result).toBe(expected);
+  });
+
+  test('It should throw an error if formatting a non-numeric string as a decimal', () => {
+    expect(() => format.toDecimal('not-a-number')).toThrow();
+  });
+
+  test('It should throw an error if formatting an empty string as a decimal', () => {
+    expect(() => format.toDecimal('   ')).toThrow();
+  });
+
+  test('It should throw an error if formatting NaN as a decimal', () => {
+    expect(() => format.toDecimal(NaN)).toThrow();
+  });
+
+  test('It should throw an error if the precision is invalid', () => {
+    expect(() => format.toDecimal(123.456, 2.5)).toThrow(RangeError);
+    expect(() => format.toDecimal(123.456, -1)).toThrow(RangeError);
+    expect(() => format.toDecimal(123.456, 101)).toThrow(RangeError);
   });
 });
 
@@ -120,6 +187,14 @@ describe('It should handle booleans', () => {
     const result = format.toBoolean(2);
 
     expect(result).toBe(expected);
+  });
+
+  test('It should format case-insensitive and whitespace-padded strings correctly', () => {
+    expect(format.toBoolean('FALSE')).toBe(false);
+    expect(format.toBoolean('False')).toBe(false);
+    expect(format.toBoolean('TRUE')).toBe(true);
+    expect(format.toBoolean('  true  ')).toBe(true);
+    expect(format.toBoolean('  false  ')).toBe(false);
   });
 });
 
@@ -179,6 +254,47 @@ describe('It should handle currency formatting', () => {
 
     expect(result).toBe(expected);
   });
+
+  test('It should respect the provided currency rather than defaulting to EUR', () => {
+    const result = format.toCurrency({
+      value: 100,
+      locale: 'en-US',
+      currency: 'USD'
+    });
+
+    expect(result).toContain('$');
+    expect(result).not.toContain('€');
+  });
+
+  test('It should format a bigint value as a currency', () => {
+    const result = format.toCurrency({
+      value: 1000n,
+      locale: 'en-US',
+      currency: 'USD'
+    });
+
+    expect(result).toContain('$');
+  });
+
+  test('It should throw an error if the currency value is not numeric', () => {
+    expect(() =>
+      format.toCurrency({ value: 'not-a-number', locale: 'sv-SE', currency: 'EUR' })
+    ).toThrow();
+    expect(() => format.toCurrency({ value: '', locale: 'sv-SE', currency: 'EUR' })).toThrow();
+    expect(() => format.toCurrency({ value: NaN, locale: 'sv-SE', currency: 'EUR' })).toThrow();
+    expect(() =>
+      format.toCurrency({ value: Infinity, locale: 'sv-SE', currency: 'EUR' })
+    ).toThrow();
+  });
+
+  test('It should throw an error if the currency precision is invalid', () => {
+    expect(() =>
+      format.toCurrency({ value: 100, precision: 0, locale: 'sv-SE', currency: 'EUR' })
+    ).toThrow(RangeError);
+    expect(() =>
+      format.toCurrency({ value: 100, precision: 22, locale: 'sv-SE', currency: 'EUR' })
+    ).toThrow(RangeError);
+  });
 });
 
 describe('It should handle slugs', () => {
@@ -197,6 +313,22 @@ describe('It should handle slugs', () => {
 
     expect(result).toBe(expected);
   });
+
+  test('It should strip diacritics from slugs', () => {
+    const expected = 'hello-world';
+
+    const result = format.toSlug('Héllo Wörld');
+
+    expect(result).toBe(expected);
+  });
+
+  test('It should not have leading or trailing separators in slugs', () => {
+    const expected = 'hello-world';
+
+    expect(format.toSlug('--hello-world--')).toBe(expected);
+    expect(format.toSlug(' hello world ')).toBe(expected);
+    expect(format.toSlug('hello - world')).toBe(expected);
+  });
 });
 
 describe('It should handle camel-casing', () => {
@@ -207,6 +339,16 @@ describe('It should handle camel-casing', () => {
 
     expect(result).toBe(expected);
   });
+
+  test('It should handle separators other than spaces as word boundaries', () => {
+    expect(format.toCamelCase('hello-world')).toBe('helloWorld');
+    expect(format.toCamelCase('hello_world')).toBe('helloWorld');
+    expect(format.toCamelCase('Hello there!')).toBe('helloThere!');
+  });
+
+  test('It should ignore surrounding whitespace', () => {
+    expect(format.toCamelCase('  hello world  ')).toBe('helloWorld');
+  });
 });
 
 describe('It should handle snake-casing', () => {
@@ -216,6 +358,15 @@ describe('It should handle snake-casing', () => {
     const result = format.toSnakeCase('Hello World');
 
     expect(result).toBe(expected);
+  });
+
+  test('It should split camel-case word boundaries', () => {
+    expect(format.toSnakeCase('helloWorld')).toBe('hello_world');
+    expect(format.toSnakeCase('HelloWorld')).toBe('hello_world');
+  });
+
+  test('It should strip diacritics and trim separators', () => {
+    expect(format.toSnakeCase('--Héllo Wörld--')).toBe('hello_world');
   });
 });
 
@@ -350,6 +501,42 @@ describe('It should handle normalization', () => {
     expect(format.toNormalized(null, normalizationSchema)).toBe(null);
   });
 
+  test('It should not match string or number patterns as substrings', () => {
+    const schema = { 'Forty Two': [42], 'Is employee': ['true'] };
+
+    expect(format.toNormalized('142', schema)).toBe('142');
+    expect(format.toNormalized('truestory', schema)).toBe('truestory');
+    expect(format.toNormalized('a true b', schema)).toBe('a true b');
+  });
+
+  test('It should match number and boolean patterns by exact string equality', () => {
+    const schema = { 'Forty Two': [42], Zero: [0], Yes: [true] };
+
+    expect(format.toNormalized(42, schema)).toBe('Forty Two');
+    expect(format.toNormalized('42', schema)).toBe('Forty Two');
+    expect(format.toNormalized(0, schema)).toBe('Zero');
+    expect(format.toNormalized('0', schema)).toBe('Zero');
+    expect(format.toNormalized(true, schema)).toBe('Yes');
+    expect(format.toNormalized('true', schema)).toBe('Yes');
+  });
+
+  test('It should not throw on string patterns containing regular expression characters', () => {
+    const schema = { Group: ['foo(bar'] };
+
+    expect(() => format.toNormalized('foo(bar', schema)).not.toThrow();
+    expect(format.toNormalized('foo(bar', schema)).toBe('Group');
+  });
+
+  test('It should respect falsy replacement values', () => {
+    expect(format.toNormalized('unknown', normalizationSchema, 'keep', 0)).toBe(0);
+    expect(format.toNormalized('unknown', normalizationSchema, 'keep', false)).toBe(false);
+    expect(format.toNormalized('unknown', normalizationSchema, 'keep', '')).toBe('');
+  });
+
+  test('It should ignore replacements when noMatchHandling is drop', () => {
+    expect(format.toNormalized('unknown', normalizationSchema, 'drop', 'Did not match')).toBe('');
+  });
+
   test('It should return normalized value for matching string pattern', () => {
     expect(format.toNormalized('true', normalizationSchema)).toBe('Is employee');
   });
@@ -414,14 +601,14 @@ describe('It should handle normalization', () => {
 describe('It should handle negative test cases', () => {
   test('It should throw an error if formatting an object as an integer', () => {
     expect(() => {
-      // @ts-ignore
+      // @ts-expect-error - intentionally invalid input type
       format.toInteger({ value: {} });
     }).toThrow();
   });
 
   test('It should throw an error if formatting an object as an decimal', () => {
     expect(() => {
-      // @ts-ignore
+      // @ts-expect-error - intentionally invalid input type
       format.toDecimal({ value: {} });
     }).toThrow();
   });
@@ -434,14 +621,21 @@ describe('It should handle negative test cases', () => {
         locale: 'sv-SE',
         currency: 'EUR'
       };
-      //@ts-ignore
+      // @ts-expect-error - intentionally invalid input type
       format.toCurrency(input);
     }).toThrow();
   });
 
+  test('It should throw an error if the date input cannot be parsed', () => {
+    expect(() => format.toDate('not-a-date', 'date')).toThrow();
+    expect(() => format.toDate('not-a-date', 'iso')).toThrow();
+    expect(() => format.toDate('not-a-date', 'unix')).toThrow();
+    expect(() => format.toDate('not-a-date', 'utc')).toThrow();
+  });
+
   test('It should throw an error if attempting to use a non-existing date function', () => {
     expect(() => {
-      // @ts-ignore
+      // @ts-expect-error - intentionally invalid date style
       format.toDate('Wed, 13 Mar 2024 13:02:40 GMT', 'asdf');
     }).toThrow();
   });
@@ -449,7 +643,7 @@ describe('It should handle negative test cases', () => {
   test('It should not format into JSON what cannot be represented as JSON', () => {
     const expected = undefined;
 
-    // @ts-ignore
+    // @ts-expect-error - intentionally invalid input type
     const result = format.toJSON({ alreadyJson: true });
 
     expect(result).toBe(expected);

@@ -139,11 +139,12 @@ mikroformat.toSnakeCase('Some method name'); // "some_method_name"
 
 Formats a number, string, or object into a string.
 
-Undefined or null values will become empty strings.
+Undefined or null values will become empty strings. Plain objects and arrays are serialized into a JSON string.
 
 ```typescript
 mikroformat.toString(123); // "123"
 mikroformat.toString({ abc: 123, foo: { bar: 'qwerty' } }; // Result: '{"abc":123,"foo":{"bar":"qwerty"}}'
+mikroformat.toString([1, 2, 3]); // Result: '[1,2,3]'
 ```
 
 ### To title case
@@ -158,7 +159,7 @@ mikroformat.toTitleCase('formatting: a new theory'); // "Formatting: A New Theor
 
 Returns an input as a normalized value, for example, mapping `true` to `Is employee`.
 
-The mapping is provided as an array of values, which may be of string, boolean, number, or regular expression types.
+The mapping is provided as an array of values, which may be of string, boolean, number, or regular expression types. String, number, and boolean patterns are matched by exact (string-coerced) equality, while regular expression patterns are tested against the string-coerced input.
 
 ```typescript
 const schema = {

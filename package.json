@@ -1,14 +1,16 @@
 {
   "name": "mikroformat",
   "description": "MikroFormat helps you convert and format between different formats",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "author": "Mikael Vesavuori",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.cjs",
   "module": "lib/index.js",
+  "types": "lib/index.d.ts",
   "exports": {
     ".": {
+      "types": "./lib/index.d.ts",
       "require": "./lib/index.cjs",
       "import": "./lib/index.js"
     }
@@ -32,13 +34,18 @@
     "!/lib/**/*.map",
     "!/tests"
   ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "npx ts-node src/index.ts",
+    "start": "npm run build && node lib/index.js",
     "test": "npx vitest run --coverage",
     "test:watch": "npx vitest",
     "build": "npm run clean && tsup src --format esm,cjs --dts && mv dist lib",
     "clean": "rm -rf lib && rm -rf dist",
     "package": "npm pack",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build",
     "prepare": "husky",
     "docs": "npm run docs:clean && npm run docs:typedoc",
@@ -46,18 +53,18 @@
     "docs:typedoc": "npx typedoc --entryPoints src --entryPointStrategy expand --exclude '**/*+(test).ts' --externalPattern 'node_modules/**/*' --excludeExternals --out docs/"
   },
   "devDependencies": {
-    "@types/node": "20",
-    "@typescript-eslint/eslint-plugin": "7",
-    "@typescript-eslint/parser": "7",
-    "@vitest/coverage-v8": "1",
-    "eslint": "8",
-    "eslint-config-prettier": "9",
+    "@eslint/js": "10",
+    "@types/node": "24",
+    "@vitest/coverage-v8": "5",
+    "eslint": "10",
+    "eslint-config-prettier": "10",
     "eslint-plugin-prettier": "5",
     "husky": "9",
     "prettier": "3",
-    "tsup": "8",
+    "tsup": "9",
     "typescript": "5",
+    "typescript-eslint": "8",
     "typedoc": "0",
-    "vitest": "1"
+    "vitest": "5"
   }
 }
