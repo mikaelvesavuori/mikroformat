@@ -8,7 +8,6 @@
 
 [![codecov](https://codecov.io/gh/mikaelvesavuori/mikroformat/graph/badge.svg?token=NPJPK5Q9G0)](https://codecov.io/gh/mikaelvesavuori/mikroformat)
 
-[![Maintainability](https://api.codeclimate.com/v1/badges/ae4f141ea30453da8826/maintainability)](https://codeclimate.com/github/mikaelvesavuori/mikroformat/maintainability)
 
 ---
 
